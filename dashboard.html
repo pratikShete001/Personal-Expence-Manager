@@ -1,0 +1,463 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banking Expense Dashboard</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Axios -->
+    <script src="https://cdn.jsdelivr.net/npm/axios@1.21.0/dist/axios.min.js"></script>
+    <script src="dashbord.js"></script>
+    <link rel="stylesheet" href="dashbord.css">
+  
+</head>
+
+<body onload="getdata()">
+
+    <!-- Navbar -->
+
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+
+            <a class="navbar-brand" href="#">
+                <span class="me-2">🏦</span> MyBank Expense Manager
+            </a>
+
+            <div class="profile-box ">
+                Welcome:<strong id="user_name">User</strong>
+                <br>
+                Account ID: <span id="user_id">---</span>
+            </div>
+
+            <div >
+                <input type="button" onclick="logout()" class="btn btn-danger" value="Logout">
+            </div>
+
+        </div>
+    </nav>
+
+
+    <div class="container py-5">
+
+        <!-- Dashboard Heading -->
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+
+            <div>
+                <h2 class="dashboard-title">Dashboard Overview</h2>
+                <p class="text-muted mb-0">
+                    Manage your income, expenses and account balance.
+                </p>
+            </div>
+
+            <span class="badge bg-primary p-2 mt-2">
+                Personal Account
+            </span>
+
+        </div>
+
+
+        <!-- Summary Cards -->
+
+        <div class="row g-4 mb-4">
+
+            <!-- Opening Balance -->
+
+            <div class="col-md-4">
+
+                <div class="card summary-card opening-card h-100">
+
+                    <div class="card-body">
+
+                        <p class="text-muted mb-2">
+                            Opening Balance
+                        </p>
+
+                        <h2 class="fw-bold text-primary" id="balance">
+                            ₹ 0.00
+                        </h2>
+
+                        <small class="text-muted">
+                            Your initial account balance
+                        </small>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Total Credit -->
+
+            <div class="col-md-4">
+
+                <div class="card summary-card credit-card h-100">
+
+                    <div class="card-body">
+
+                        <p id="total_credit_title" class="text-muted mb-2">
+                            Total Credit
+                        </p>
+
+                        <h2 id="total_credit" class="fw-bold text-success">
+                            + ₹ 0.00
+                        </h2>
+
+                        <small class="text-muted">
+                            Money received
+                        </small>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Total Debit -->
+
+            <div class="col-md-4">
+
+                <div class="card summary-card debit-card h-100">
+
+                    <div class="card-body">
+
+                        <p id="total_debit_title" class="text-muted mb-2">
+                            Total Debit
+                        </p>
+
+                        <h2 id="total_debit" class="fw-bold text-danger">
+                            - ₹ 0.00
+                        </h2>
+
+                        <small class="text-muted">
+                            Money spent
+                        </small>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Action Section -->
+
+        <h4 class="dashboard-title mb-3">
+            Account Operations
+        </h4>
+
+        <div class="row g-4 mb-5">
+
+            <!-- Credit Action -->
+
+            <div class="col-md-6">
+
+                <div class="card action-card h-100">
+
+                    <div class="card-body p-4">
+
+                        <div class="d-flex align-items-center">
+
+                            <div class="action-icon text-success me-3">
+                                <span class="badge bg-success-subtle text-success p-3">
+                                    +
+                                </span>
+                            </div>
+
+                            <div class="flex-grow-1">
+
+                                <h5 class="fw-bold">
+                                    Add Credit
+                                </h5>
+
+                                <p class="text-muted mb-3">
+                                    Add money received to your account.
+                                </p>
+
+                                <button type="button"
+                                        class="btn btn-success"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#exampleModal">
+                                    + Add Credit
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Debit Action -->
+
+            <div class="col-md-6">
+
+                <div class="card action-card h-100">
+
+                    <div class="card-body p-4">
+
+                        <div class="d-flex align-items-center">
+
+                            <div class="action-icon text-danger me-3">
+                                <span class="badge bg-danger-subtle text-danger p-3">
+                                    -
+                                </span>
+                            </div>
+
+                            <div class="flex-grow-1">
+
+                                <h5 class="fw-bold">
+                                    Add Debit
+                                </h5>
+
+                                <p class="text-muted mb-3">
+                                    Record your expenses and payments.
+                                </p>
+
+                                <button type="button"
+                                        class="btn btn-danger"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#dexampleModal">
+                                    - Add Debit
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Transaction History -->
+
+        <div class="card section-card">
+
+            <div class="card-body p-4">
+
+                <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+
+                    <div>
+                        <h4 class="fw-bold dashboard-title">
+                            Transaction History
+                        </h4>
+
+                        <p class="text-muted mb-0">
+                            View your recent account transactions.
+                        </p>
+                    </div>
+
+                    <button onclick="daily_expence()" class="btn btn-outline-primary mt-2">
+                       <strong>Daily Expence</strong>
+                    </button>
+
+                    <button onclick="weekly_expence()" class="btn btn-outline-primary mt-2">
+                       <strong> Weekly Expence</strong>
+                    </button>
+
+                    <button onclick="monthly_expence()"class="btn btn-outline-primary mt-2">
+                       <strong>Monthly Expence</strong> 
+                    </button>
+
+                    <button onclick="View_expence()"class="btn btn-outline-primary mt-2">
+                       <strong>View All</strong> 
+                    </button>
+                </div>
+
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle">
+
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>NOTE</th>
+                                <th>DEBIT</th>
+                                <th>CREDIT</th>
+                                <th>Current Balance</th>
+                                <th>Delete Transations</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="table_data">
+
+                            <!-- Sample UI rows only -->
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Footer -->
+
+        <div class="text-center text-muted mt-5">
+            <small>© 2026 MyBank Expense Manager | All Rights Reserved</small>
+        </div>
+
+    </div>
+
+
+
+    <!-- CREDIT MODAL -->
+
+    <div class="modal fade" id="exampleModal" tabindex="-1">
+
+        <div class="modal-dialog modal-dialog-centered">
+
+            <div class="modal-content">
+
+                <div class="modal-header">
+
+                    <h5 class="modal-title">
+                        Add Credit Transaction
+                    </h5>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal">
+                    </button>
+
+                </div>
+
+                <div class="modal-body p-4">
+
+                    <label class="form-label">Transaction Date</label>
+
+                    <input class="form-control" id="date" type="date">
+
+                    <label class="form-label">Credit Amount (₹)</label>
+
+                    <input class="form-control"
+                           id="credit_amount"
+                           type="number"
+                           min="0.01"
+                           step="0.01"
+                           placeholder="Enter Credit Amount">
+
+                    <label class="form-label">Description</label>
+
+                    <input class="form-control"
+                           id="description"
+                           type="text"
+                           placeholder="Enter Note">
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn btn-secondary"
+                            data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+
+                    <input type="button"
+                           onclick="credit()"
+                           class="btn btn-success"
+                           value="Add Credit">
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- DEBIT MODAL -->
+
+    <div class="modal fade" id="dexampleModal" tabindex="-1">
+
+        <div class="modal-dialog modal-dialog-centered">
+
+            <div class="modal-content">
+
+                <div class="modal-header">
+
+                    <h5 class="modal-title">
+                        Add Debit Transaction
+                    </h5>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal">
+                    </button>
+
+                </div>
+
+                <div class="modal-body p-4">
+
+                    <label class="form-label">Transaction Date</label>
+
+                    <input class="form-control" id="debit_date" type="date">
+
+                    <label class="form-label">Debit Amount (₹)</label>
+
+                    <input class="form-control"
+                           id="debit_amount"
+                           type="number"
+                           min="0.01"
+                           step="0.01"
+                           placeholder="Enter Debit Amount">
+
+                    <label class="form-label">Description</label>
+
+                    <input class="form-control"
+                           id="debit_description"
+                           type="text"
+                           placeholder="Enter Note">
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn btn-secondary"
+                            data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+
+                    <input type="button"
+                           onclick="debit()"
+                           class="btn btn-danger"
+                           value="Add Debit">
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+</html>
